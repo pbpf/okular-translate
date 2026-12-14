@@ -1,0 +1,12 @@
+/plugins/
+/build/
+*.so
+*.moc
+*.o
+*.env
+.env*
+__pycache__/
+*.log
+.cache/
+.vscode/
+.idea/

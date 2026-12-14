@@ -1,0 +1,26 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+set -eu
+root=$(dirname "$(readlink -f "$0")")
+if [ ! -r "$root/plugins/generic/libokulartmt.so" ]; then
+    echo "Okular Translate: plugin not found. Run ./build.sh or reinstall the plugin." >&2
+    exit 1
+fi
+
+# Desktop sessions do not necessarily inherit a terminal's exports. Optional
+# scoped defaults are literal NAME=value lines. Never execute the file.
+defaults="$HOME/.local/etc/okular-translate.env"
+if [ -f "$defaults" ] && [ -r "$defaults" ]; then
+    while IFS= read -r line || [ -n "$line" ]; do
+        case "$line" in
+            OKULAR_TRANSLATE_PROVIDER=*) : "${OKULAR_TRANSLATE_PROVIDER=${line#*=}}"; export OKULAR_TRANSLATE_PROVIDER ;;
+            YOUDAO_APP_KEY=*) : "${YOUDAO_APP_KEY=${line#*=}}"; export YOUDAO_APP_KEY ;;
+            YOUDAO_APP_SECRET=*) : "${YOUDAO_APP_SECRET=${line#*=}}"; export YOUDAO_APP_SECRET ;;
+            TENCENTCLOUD_SECRET_ID=*) : "${TENCENTCLOUD_SECRET_ID=${line#*=}}"; export TENCENTCLOUD_SECRET_ID ;;
+            TENCENTCLOUD_SECRET_KEY=*) : "${TENCENTCLOUD_SECRET_KEY=${line#*=}}"; export TENCENTCLOUD_SECRET_KEY ;;
+        esac
+    done < "$defaults"
+    unset line
+fi
+export QT_PLUGIN_PATH="$root/plugins${QT_PLUGIN_PATH:+:$QT_PLUGIN_PATH}"
+exec /usr/bin/okular -plugin okular-tmt "$@"
